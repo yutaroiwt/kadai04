@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+    <link rel="icon" href="data:,">
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.3.0/vr-kit.js"></script>
+    <style>
+        #hud {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 999;
+        }
+
+        select {
+            font-size: 18px;
+            padding: 4px 8px;
+            width: 200px;
+        }
+        .footer{
+            position: fixed;
+            bottom: 10px;
+            z-index: 999;
+
+        }
+        .a{
+            position: fixed;
+            z-index: 999;
+            top: 15px;
+            right: 350px;
+        }
+        .atext{
+            font-size: 30px;
+            color: crimson;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="hud">
+        <select name="" id="avatarChoice">
+            <option value="robot.glb">ロボット</option>
+            <option value="wolf.glb">狼</option>
+        </select>
+        <p id="counttext">0 / 15</p>
+        <p id="count"></p>
+
+        <div class="a">
+            <h1 id="atext" class="atext">ポイントを獲得してワープホールを出現させよう</h1>
+
+        </div>
+   
+
+    </div>
+    <div class="footer"><a href="https://poly.pizza/m/7rUkCX-AIR2">駐車場</a>
+        <a href="https://poly.pizza/m/38m6Q1H12DU">森</a>
+    </div>
+
+    <a-scene>
+        <a-sky color="lightblue"></a-sky>
+        <a-entity
+        gltf-model="Gas.glb"
+        id="map"
+        scale="15 15 15"
+        walkable
+        ></a-entity>
+
+       <a-entity
+        gltf-model="mori.glb"
+        id="map"
+        scale="40 40 40"
+        position="300 1 300"
+        walkable
+        ></a-entity>
+        <a-entity
+        gltf-model="solid.glb"
+        scale="1 1 1"
+        position="300 -3 300"
+        walkable
+        >
+            
+        </a-entity>
+
+        <a-entity id="avatar" gltf-model="robot.glb" position="5 0.2 8" scale="0.3 0.3 0.3" avatar="
+            view:third;
+            avatarDirection:180;
+            walk: Robot_Walking;
+            idle: Robot_Wave;
+            cameraFollow:false;
+            moveSpeed: 1.9;
+            ">
+        </a-entity>
+    
+
+        <a-box id="box1" color="red" position="20 1 8" solid></a-box>
+        
+        <a-box id="box2" color="red" position="-5 1 -8" solid></a-box>
+        
+        <a-box id="box3" color="red" position="5 1 -10" solid></a-box>
+
+        <a-box id="box4" color="gold" position="-44 1 -41" solid></a-box>
+
+        <a-box id="box5" color="gold" position="323.95 -2 315.72" solid></a-box>
+
+        <a-box id="box6" color="blue" position="55.33 1 -18.65" solid></a-box>
+
+        <a-box id="box7" color="blue" position="56.05 1 42.46" solid></a-box>
+
+        <a-box id="box8" color="blue" position=" 279.3 0.196 302.95" solid></a-box>
+        <a-entity
+        id="circle"
+        gltf-model="circle.glb"
+        position="0 0.2 -8"
+        scale="150 150 150"
+        ground="#map"
+        avatar-motion="idle:MagicCircle_Loop"
+        visible="false"
+        ></a-entity>
+        <a-entity
+        id="circle2"
+        gltf-model="circle.glb"
+        position="300 -3.5 300"
+        scale="5 5 5"
+        ground="#map"
+        avatar-motion="idle:MagicCircle_Loop"
+        visible="false";
+        ></a-entity>
+    </a-scene>
+
+    <script>
+        const avatar = document.getElementById("avatar");
+        const avatarChoice = document.getElementById("avatarChoice");
+        const horseSound = new Audio("horseSound.mp3");
+        const atext = document.getElementById("atext");
+
+        function checkHorse(){
+
+            if(isNear(avatar, horse, 2.5)){
+                horse.setAttribute("avatar-motion","idle","Gallop_Jump");
+                horseSound.play();
+
+            }else{
+                horse.setAttribute("avatar-motion","idle","Idel");
+
+            }
+        }
+        setInterval(checkHorse,100);
+
+        function changeAvatar() {
+            if (avatarChoice.value === "wolf.glb") {
+                avatar.setAttribute("gltf-model", avatarChoice.value);
+                avatar.setAttribute("scale", "0.5 0.5 0.5");
+                avatar.setAttribute(
+                    "avatar-motion", {
+                    walk: "Gallop",
+                    idle: "Idle"
+                })
+            }
+
+            if (avatarChoice.value === "robot.glb") {
+                avatar.setAttribute("gltf-model", avatarChoice.value);
+                avatar.setAttribute("scale", "0.3 0.3 0.3");
+                avatar.setAttribute(
+                    "avatar-motion", {
+                    walk: "Robot_Walking",
+                    idle: "Robot_Wave"
+                })
+            }
+        }
+        avatarChoice.addEventListener("change", changeAvatar);
+
+        const box1 = document.getElementById("box1");
+        const box2 = document.getElementById("box2");
+        const box3 = document.getElementById("box3");
+        const box4 = document.getElementById("box4");
+        const box5 = document.getElementById("box5");
+        const box6 = document.getElementById("box6");
+        const box7 = document.getElementById("box7");
+        const box8 = document.getElementById("box8");
+        const count = document.getElementById("count");
+        const counttext = document.getElementById("counttext");
+        const clearSound = new Audio("clear.mp3");
+        const getBoxSound = new Audio("getBox.mp3");
+        const circle = document.getElementById("circle");
+        const circle2 = document.getElementById("circle2");
+        const warpSound = new Audio("warpSound.mp3");
+        
+
+
+        let i = 0;
+        let c = 0;
+        let musiccount = 0;
+
+        let box1Aru = true;
+        let box2Aru = true;
+        let box3Aru = true;
+        let box4Aru = true;
+        let box5Aru = true;
+        let box6Aru = true;
+        let box7Aru = true;
+        let box8Aru = true;
+        let circleAru = false;
+        let circle2Aru = false;
+        
+
+        
+        function checkBox(){
+            
+            
+            if (box1Aru === true && isNear(avatar, box1, 1.5)){
+                box1.setAttribute("visible",false);
+                 box1Aru = false;
+                 getBoxSound.play();
+                 i = i+1;
+                counttext.textContent = i + "/ 15"
+ 
+        }
+          if (box2Aru === true && isNear(avatar, box2, 1.5)){
+                box2.setAttribute("visible",false);
+                box2Aru = false;
+                getBoxSound.play();
+                 i = i+1;
+                counttext.textContent = i + "/ 15"
+          }  
+          
+          if (box3Aru === true && isNear(avatar, box3, 1.5)){
+                getBoxSound.play();
+                box3.setAttribute("visible",false);
+                box3Aru = false;
+                 i = i+1;
+                counttext.textContent = i + "/ 15"
+          } 
+                  if (box4Aru === true && isNear(avatar, box4, 1.5)){
+                getBoxSound.play();
+                box4.setAttribute("visible",false);
+                box4Aru = false;
+                 i = i+3;
+                counttext.textContent = i + "/ 15"
+          } 
+
+                  if (box5Aru === true && isNear(avatar, box5, 1.5)){
+                getBoxSound.play();
+                box5.setAttribute("visible",false);
+                box5Aru = false;
+                 i = i+3;
+                counttext.textContent = i + "/ 15"
+                musiccount = 0;
+          } 
+          
+                  if (box6Aru === true && isNear(avatar, box6, 1.5)){
+                getBoxSound.play();
+                box6.setAttribute("visible",false);
+                box6Aru = false;
+                 i = i+2;
+                counttext.textContent = i + "/ 15"
+          } 
+          
+                  if (box7Aru === true && isNear(avatar, box7, 1.5)){
+                getBoxSound.play();
+                box7.setAttribute("visible",false);
+                box7Aru = false;
+                 i = i+2;
+                counttext.textContent = i + "/ 15"
+          } 
+           if (box8Aru === true && isNear(avatar, box8, 1.5)){
+                getBoxSound.play();
+                box8.setAttribute("visible",false);
+                box8Aru = false;
+                 i = i+2;
+                counttext.textContent = i + "/ 15"
+          } 
+            if(i == 10){
+            circle.setAttribute("visible",true);
+            circleAru = true;
+            atext.textContent = "サークルの真ん中に移動して森へワープしよう！";
+          }
+        
+        
+          
+          if (i == 15 && musiccount == 0){
+            c = c+1;
+            count.textContent = "クリア";
+            clearSound.play();
+            musiccount = 1;
+            circle2.setAttribute("visible",true);
+            circle.setAttribute("visible",false);
+            circle2Aru = true;
+            circleAru = false;
+            atext.textContent = "おめでとう!もう一度遊ぶ場合はワープポイントに入り、リセットしてね"
+            
+          }
+
+        
+
+        }
+       
+
+        setInterval(checkBox,4);
+
+        function checkWarp(){
+            if( circleAru == true && isNear(avatar,circle,5)){
+                const player = avatar.components.avatar.controls.player;
+                player.setAttribute("position","300 -3.5 300");
+                warpSound.play();
+                
+            }if (circle2Aru == true && isNear(avatar,circle2,5)){
+                const player = avatar.components.avatar.controls.player
+                player.setAttribute("position","0 0.2 -8");
+                i = 0;
+                counttext.textContent = i + "/ 15"
+                count.textContent = "";
+                circle.setAttribute("visible",false);
+                circle2.setAttribute("visible",false)
+                circleAru = false;
+                circle2Aru = false;
+                box1Aru = true;
+                box2Aru = true;
+                box3Aru = true;
+                box4Aru = true;
+                box5Aru = true;
+                box6Aru = true;
+                box7Aru = true;
+                box8Aru = true;
+                box1.setAttribute("visible",true);
+                box2.setAttribute("visible",true);
+                box3.setAttribute("visible",true);
+                box4.setAttribute("visible",true);
+                box5.setAttribute("visible",true);
+                box6.setAttribute("visible",true);
+                box7.setAttribute("visible",true);
+                box8.setAttribute("visible",true);
+                atext.textContent = "ポイントを獲得してワープポイント出現させよう";
+                
+                
+
+
+                warpSound.play();
+            }
+           
+
+         
+        
+        }
+                setInterval(checkWarp,100)  
+        
+
+
+    </script>
+</body>
+
+
+</html>
